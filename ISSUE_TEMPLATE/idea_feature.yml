@@ -1,0 +1,30 @@
+name: Idea / Feature Request
+description: Propose a new feature, performance idea, or add-on enhancement
+title: "[Idea]: "
+labels: ["type:idea"]
+body:
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Target Channel
+      options:
+        - Omega & Piers
+        - Piers (Kodi 22) only
+        - Omega (Kodi 21) only
+        - Universal (repo)
+        - Infrastructure / Dev Tooling
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What problem does this solve or what experience does it improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true

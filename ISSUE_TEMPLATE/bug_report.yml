@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug in a Kanso-Project Kodi add-on
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: kodi_version
+    attributes:
+      label: Kodi Version / Channel
+      options:
+        - Kodi 21 (Omega)
+        - Kodi 22 (Piers)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: addon_version
+    attributes:
+      label: Add-on Version
+      placeholder: e.g. 1.0.0.piers.2 or 1.0.0.omega.2
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Device / OS
+      placeholder: e.g. ONN Android TV, Nvidia Shield, Linux, Windows
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear steps to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant kodi.log Snippet
+      description: Paste relevant log lines (remove any personal tokens/API keys).
+      render: text

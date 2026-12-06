@@ -1,0 +1,26 @@
+name: Broken Scraper / Provider
+description: Report a failing torrent, embed, or subtitle provider
+title: "[Scraper]: "
+labels: ["type:scraper", "bug"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / Scraper Name
+      placeholder: e.g. HiAnime, AnimePahe, Nyaa, AniTosho, Jimaku
+    validations:
+      required: true
+  - type: input
+    id: anime_title
+    attributes:
+      label: Anime Title & Episode Tested
+      placeholder: e.g. Frieren Episode 1 (Sub/Dub)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Observed Behavior & Log Lines
+      description: Include status codes, domain redirects, or KANSO_METRIC lines.
+    validations:
+      required: true
