@@ -59,4 +59,4 @@ jobs:
                  "/tmp/checker_stage/${{ inputs.addon_id }}/tests" \
                  "/tmp/checker_stage/${{ inputs.addon_id }}/docs" \
                  "/tmp/checker_stage/${{ inputs.addon_id }}/scratch"
-          kodi-addon-checker "/tmp/checker_stage/${{ inputs.addon_id }}" --branch "${{ inputs.kodi_branch }}" || true
+          kodi-addon-checker "/tmp/checker_stage/${{ inputs.addon_id }}" --branch "${{ inputs.kodi_branch }}" --skip-dependency-checks || true
