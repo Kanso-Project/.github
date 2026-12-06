@@ -13,6 +13,10 @@ on:
         required: false
         type: boolean
         default: true
+      channel:
+        required: false
+        type: string
+        default: 'auto'
     secrets:
       KANSO_REPO_TOKEN:
         required: false
@@ -115,51 +119,32 @@ jobs:
           name: addon-dist
           path: dist/
 
-  sync-kanso-repo:
+  dispatch-repository-kanso:
     needs: package-and-release
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Add-on Source
-        uses: actions/checkout@v6
-        with:
-          path: addon-source
-
-      - name: Download Dist
-        uses: actions/download-artifact@v4
-        with:
-          name: addon-dist
-          path: dist
-
-      - name: Checkout, Sync & Push kanso-project.github.io
+      - name: Resolve Target Channel & Dispatch repository.kanso
         env:
-          KANSO_REPO_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}
         run: |
-          if [ -z "$KANSO_REPO_TOKEN" ]; then
-            echo "KANSO_REPO_TOKEN not configured; skipping kanso-project.github.io sync."
+          if [ -z "$GH_TOKEN" ]; then
+            echo "KANSO_REPO_TOKEN not configured; skipping repository.kanso dispatch."
             exit 0
           fi
-          git clone --depth=1 "https://x-access-token:${KANSO_REPO_TOKEN}@github.com/Kanso-Project/kanso-project.github.io.git" pages-repo
-          ADDON_ID="${{ inputs.addon_id }}"
+          CHANNEL="${{ inputs.channel }}"
+          TAG="${{ needs.package-and-release.outputs.tag_name }}"
           VERSION="${{ needs.package-and-release.outputs.version }}"
-          TARGET="pages-repo/$ADDON_ID"
-          mkdir -p "$TARGET"
-          cp "dist/${ADDON_ID}-${VERSION}.zip" "$TARGET/"
-          cp "addon-source/addon.xml" "$TARGET/"
-          [ -f "addon-source/changelog.txt" ] && cp "addon-source/changelog.txt" "$TARGET/" || true
-          [ -f "addon-source/news.txt" ] && cp "addon-source/news.txt" "$TARGET/" || true
-          for asset in icon.png fanart.jpg fanart.png poster.png logo.png clearlogo.png; do
-            [ -f "addon-source/$asset" ] && cp "addon-source/$asset" "$TARGET/" || true
-          done
-          if [ -d "addon-source/resources/screenshots" ]; then
-            mkdir -p "$TARGET/resources/screenshots"
-            cp -r "addon-source/resources/screenshots/"* "$TARGET/resources/screenshots/" || true
+          if [ -z "$CHANNEL" ] || [ "$CHANNEL" = "auto" ]; then
+            case "$VERSION" in
+              *+omega*|*-omega*) CHANNEL="omega" ;;
+              *+piers*|*-piers*) CHANNEL="piers" ;;
+              *) CHANNEL="repo" ;;
+            esac
           fi
-          cd pages-repo
-          python3 tools/generate_repo.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit --no-gpg-sign -m "chore(repo): publish ${ADDON_ID}-v${VERSION}"
-            git push origin main
-          fi
+          echo "Dispatching ${{ inputs.addon_id }} ($VERSION / $TAG) to channel '$CHANNEL'"
+          gh api repos/Kanso-Project/repository.kanso/dispatches \
+            -f event_type=update \
+            -f "client_payload[addon_id]=${{ inputs.addon_id }}" \
+            -f "client_payload[channel]=$CHANNEL" \
+            -f "client_payload[tag]=$TAG" \
+            -f "client_payload[version]=$VERSION"
