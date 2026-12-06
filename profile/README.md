@@ -29,7 +29,7 @@
 | **[context.kanso](https://github.com/Kanso-Project/context.kanso)** | `omega` · `piers` | Context Menu | Widget-aware context menu actions for skins and `MyVideoNav` |
 | **[service.subtitles.kanso](https://github.com/Kanso-Project/service.subtitles.kanso)** | `omega` · `piers` | Subtitle Service | Native VideoOSD subtitle provider bridge |
 | **[metadata.anime.kanso](https://github.com/Kanso-Project/metadata.anime.kanso)** | `omega` | Metadata Scraper | Kodi library TV/movie anime scraper &amp; S01E01 filename renamer |
-| **[service.kanso.megacloud](https://github.com/Kanso-Project/service.kanso.megacloud)** | `omega` | Solver Service | Local Megacloud/Vidcloud HTTP solver (`:4000`) |
+| **[service.kanso.megacloud](https://github.com/Kanso-Project/service.kanso.megacloud)** | `omega` · `piers` | Service + Module | Dual-mode MegaCloud/Rabbitstream decryptor (`kanso_megacloud` Python module + optional `:4000` HTTP solver for Otaku/LAN) |
 | **[service.kanso.flaresolverr](https://github.com/Kanso-Project/service.kanso.flaresolverr)** | `omega` | Solver Service | Local headless FlareSolverr service for Cloudflare challenges |
 | **[database.anime.kanso](https://github.com/Kanso-Project/database.anime.kanso)** | Releases | Data Pipeline | Automated 14-source anime ID mapping &amp; metadata SQLite DB releases |
 
