@@ -17,6 +17,10 @@ on:
         required: false
         type: string
         default: 'auto'
+      source_subdir:
+        required: false
+        type: string
+        default: '.'
     secrets:
       KANSO_REPO_TOKEN:
         required: false
@@ -45,7 +49,7 @@ jobs:
         run: |
           TAG="${{ github.ref_name }}"
           VERSION="${TAG#v}"
-          XML_VER=$(python3 -c "import xml.etree.ElementTree as ET; r=ET.parse('addon.xml').getroot(); assert r.get('id')=='${{ inputs.addon_id }}', r.get('id'); print(r.get('version'))")
+          XML_VER=$(python3 -c "import os, xml.etree.ElementTree as ET; r=ET.parse(os.path.join('${{ inputs.source_subdir }}', 'addon.xml')).getroot(); assert r.get('id')=='${{ inputs.addon_id }}', r.get('id'); print(r.get('version'))")
           if [ "$VERSION" != "$XML_VER" ]; then
             echo "ERROR: Tag ($VERSION) != addon.xml ($XML_VER)"
             exit 1
@@ -59,15 +63,17 @@ jobs:
           mkdir -p "$STAGE"
           python3 - << 'EOF'
           import os, shutil
+          src_root = "${{ inputs.source_subdir }}"
           stage = "dist/stage/${{ inputs.addon_id }}"
           exclude_dirs = {'.git', '.github', '__pycache__', 'tests', 'docs', 'teamwork', 'scratch', 'dist', '.pytest_cache'}
-          for entry in os.listdir('.'):
+          for entry in os.listdir(src_root):
               if entry in exclude_dirs or entry.startswith('.'):
                   continue
-              if os.path.isdir(entry):
-                  shutil.copytree(entry, os.path.join(stage, entry), ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '*.pyo', '.*'))
+              full = os.path.join(src_root, entry)
+              if os.path.isdir(full):
+                  shutil.copytree(full, os.path.join(stage, entry), ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '*.pyo', '.*'))
               elif not entry.endswith(('.pyc', '.pyo')):
-                  shutil.copy2(entry, os.path.join(stage, entry))
+                  shutil.copy2(full, os.path.join(stage, entry))
           EOF
           if [ "${{ inputs.optimize_pngs }}" = "true" ]; then
             if ! command -v oxipng >/dev/null 2>&1; then
