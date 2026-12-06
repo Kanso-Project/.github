@@ -142,8 +142,8 @@ jobs:
           VERSION="${{ needs.package-and-release.outputs.version }}"
           if [ -z "$CHANNEL" ] || [ "$CHANNEL" = "auto" ]; then
             case "$VERSION" in
-              *+omega*|*-omega*) CHANNEL="omega" ;;
-              *+piers*|*-piers*) CHANNEL="piers" ;;
+              *+omega*|*-omega*|*.omega*) CHANNEL="omega" ;;
+              *+piers*|*-piers*|*.piers*) CHANNEL="piers" ;;
               *) CHANNEL="repo" ;;
             esac
           fi
