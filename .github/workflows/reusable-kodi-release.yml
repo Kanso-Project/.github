@@ -100,7 +100,7 @@ jobs:
           md5sum *.zip > MD5SUMS.txt
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag_name }}
           name: ${{ inputs.display_name }} ${{ steps.meta.outputs.tag_name }}
@@ -110,14 +110,13 @@ jobs:
             dist/MD5SUMS.txt
 
       - name: Upload Artifact for Repo Sync
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: addon-dist
           path: dist/
 
   sync-kanso-repo:
     needs: package-and-release
-    if: ${{ secrets.KANSO_REPO_TOKEN != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Add-on Source
@@ -125,22 +124,21 @@ jobs:
         with:
           path: addon-source
 
-      - name: Checkout kanso-project.github.io
-        uses: actions/checkout@v6
-        with:
-          repository: Kanso-Project/kanso-project.github.io
-          token: ${{ secrets.KANSO_REPO_TOKEN }}
-          path: pages-repo
-          ref: main
-
       - name: Download Dist
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v4
         with:
           name: addon-dist
           path: dist
 
-      - name: Sync Add-on & Regenerate Repo Index
+      - name: Checkout, Sync & Push kanso-project.github.io
+        env:
+          KANSO_REPO_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}
         run: |
+          if [ -z "$KANSO_REPO_TOKEN" ]; then
+            echo "KANSO_REPO_TOKEN not configured; skipping kanso-project.github.io sync."
+            exit 0
+          fi
+          git clone --depth=1 "https://x-access-token:${KANSO_REPO_TOKEN}@github.com/Kanso-Project/kanso-project.github.io.git" pages-repo
           ADDON_ID="${{ inputs.addon_id }}"
           VERSION="${{ needs.package-and-release.outputs.version }}"
           TARGET="pages-repo/$ADDON_ID"
