@@ -21,6 +21,10 @@ on:
         required: false
         type: string
         default: '.'
+      skip_repo_dispatch:
+        required: false
+        type: boolean
+        default: false
     secrets:
       KANSO_REPO_TOKEN:
         required: false
@@ -33,18 +37,20 @@ jobs:
     outputs:
       version: ${{ steps.meta.outputs.version }}
       tag_name: ${{ steps.meta.outputs.tag_name }}
+      resolved_channel: ${{ steps.meta.outputs.resolved_channel }}
+      skip_dispatch: ${{ steps.meta.outputs.skip_dispatch }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
-      - name: Verify addon.xml Version Matches Tag
+      - name: Verify addon.xml Version Matches Tag & Resolve Channel
         id: meta
         run: |
           TAG="${{ github.ref_name }}"
@@ -54,8 +60,33 @@ jobs:
             echo "ERROR: Tag ($VERSION) != addon.xml ($XML_VER)"
             exit 1
           fi
+
+          CHANNEL="${{ inputs.channel }}"
+          if [ -z "$CHANNEL" ] || [ "$CHANNEL" = "auto" ]; then
+            case "$VERSION" in
+              *+omega*|*-omega*|*.omega*) CHANNEL="omega" ;;
+              *+piers*|*-piers*|*.piers*) CHANNEL="piers" ;;
+              *) CHANNEL="" ;;
+            esac
+          fi
+
+          SKIP="${{ inputs.skip_repo_dispatch }}"
+          if [ "$SKIP" != "true" ]; then
+            TAG_MSG=$(git tag -l --format='%(contents)' "$TAG" 2>/dev/null || true)
+            COMMIT_MSG=$(git log -1 --format=%B 2>/dev/null || true)
+            if printf '%s\n%s\n' "$TAG_MSG" "$COMMIT_MSG" | grep -qi '\[skip-repo-dispatch\]'; then
+              SKIP="true"
+            fi
+          fi
+          if [ -z "$CHANNEL" ]; then
+            echo "Bare tag $TAG has no channel suffix and channel=auto; publishing GitHub Release only (skipping repository.kanso dispatch)."
+            SKIP="true"
+          fi
+
           echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "resolved_channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "skip_dispatch=$SKIP" >> "$GITHUB_OUTPUT"
 
       - name: Stage & Optimize Release Assets
         run: |
@@ -84,7 +115,7 @@ jobs:
             fi
           fi
 
-      - name: Build Add-on ZIP & Checksums
+      - name: Build Deterministic Add-on ZIP & Checksums
         run: |
           VERSION="${{ steps.meta.outputs.version }}"
           python3 - << 'EOF'
@@ -94,14 +125,20 @@ jobs:
           stage_root = "dist/stage"
           src_dir = os.path.join(stage_root, addon_id)
           zip_path = f"dist/{addon_id}-{version}.zip"
+          fixed_dt = (2026, 1, 1, 0, 0, 0)
           with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
               for root, dirs, files in os.walk(src_dir):
-                  dirs[:] = [d for d in dirs if d != '__pycache__' and not d.startswith('.')]
-                  for f in files:
+                  dirs[:] = sorted(d for d in dirs if d != '__pycache__' and not d.startswith('.'))
+                  for f in sorted(files):
                       if f.endswith(('.pyc', '.pyo')) or f.startswith('.'):
                           continue
                       full = os.path.join(root, f)
-                      zf.write(full, os.path.relpath(full, stage_root))
+                      arcname = os.path.relpath(full, stage_root).replace(os.sep, '/')
+                      zinfo = zipfile.ZipInfo(filename=arcname, date_time=fixed_dt)
+                      zinfo.compress_type = zipfile.ZIP_DEFLATED
+                      zinfo.external_attr = 0o644 << 16
+                      with open(full, 'rb') as fh:
+                          zf.writestr(zinfo, fh.read())
           print(f"Packaged {zip_path}: {os.path.getsize(zip_path):,} bytes")
           EOF
           rm -rf dist/stage
@@ -119,17 +156,12 @@ jobs:
             dist/SHA256SUMS.txt
             dist/MD5SUMS.txt
 
-      - name: Upload Artifact for Repo Sync
-        uses: actions/upload-artifact@v4
-        with:
-          name: addon-dist
-          path: dist/
-
   dispatch-repository-kanso:
     needs: package-and-release
+    if: ${{ needs.package-and-release.outputs.skip_dispatch != 'true' && needs.package-and-release.outputs.resolved_channel != '' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve Target Channel & Dispatch repository.kanso
+      - name: Dispatch repository.kanso Channel Update
         env:
           GH_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}
         run: |
@@ -137,16 +169,9 @@ jobs:
             echo "KANSO_REPO_TOKEN not configured; skipping repository.kanso dispatch."
             exit 0
           fi
-          CHANNEL="${{ inputs.channel }}"
+          CHANNEL="${{ needs.package-and-release.outputs.resolved_channel }}"
           TAG="${{ needs.package-and-release.outputs.tag_name }}"
           VERSION="${{ needs.package-and-release.outputs.version }}"
-          if [ -z "$CHANNEL" ] || [ "$CHANNEL" = "auto" ]; then
-            case "$VERSION" in
-              *+omega*|*-omega*|*.omega*) CHANNEL="omega" ;;
-              *+piers*|*-piers*|*.piers*) CHANNEL="piers" ;;
-              *) CHANNEL="repo" ;;
-            esac
-          fi
           echo "Dispatching ${{ inputs.addon_id }} ($VERSION / $TAG) to channel '$CHANNEL'"
           gh api repos/Kanso-Project/repository.kanso/dispatches \
             -f event_type=update \
