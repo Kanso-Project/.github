@@ -25,13 +25,15 @@
 | **[resource.images.studios.kanso.coloured](https://github.com/Kanso-Project/resource.images.studios.kanso.coloured)** | `repo` | Resource Pack | Coloured anime production studio logos |
 | **[resource.images.studios.kanso.white](https://github.com/Kanso-Project/resource.images.studios.kanso.white)** | `repo` | Resource Pack | Monochrome white anime production studio logos |
 | **[plugin.video.kanso](https://github.com/Kanso-Project/plugin.video.kanso)** | `omega` · `piers` | Video Add-on | Flagship anime streaming, SmartPlay &amp; multi-tracker watchlist add-on |
+| **[plugin.autowidget.kanso](https://github.com/Kanso-Project/plugin.autowidget.kanso)** | `omega` · `piers` | Widget Engine | Auto-refreshing dynamic widget helper for Kodi skins and Kanso hubs |
 | **[service.kanso](https://github.com/Kanso-Project/service.kanso)** | `omega` · `piers` | Service + Module | Background sync/OAuth daemon and shared `kanso_service` runtime primitives |
+| **[service.scraper.kanso](https://github.com/Kanso-Project/service.scraper.kanso)** | `omega` · `piers` | Scraper Service | Standalone torrent &amp; embed anime scraper service |
 | **[context.kanso](https://github.com/Kanso-Project/context.kanso)** | `omega` · `piers` | Context Menu | Widget-aware context menu actions for skins and `MyVideoNav` |
 | **[service.subtitles.kanso](https://github.com/Kanso-Project/service.subtitles.kanso)** | `omega` · `piers` | Subtitle Service | Native VideoOSD subtitle provider bridge |
-| **[metadata.anime.kanso](https://github.com/Kanso-Project/metadata.anime.kanso)** | `omega` | Metadata Scraper | Kodi library TV/movie anime scraper &amp; S01E01 filename renamer |
+| **[metadata.anime.kanso](https://github.com/Kanso-Project/metadata.anime.kanso)** | `omega` · `piers` | Metadata Scraper | Kodi library TV show, episode &amp; movie anime scraper |
 | **[service.kanso.megacloud](https://github.com/Kanso-Project/service.kanso.megacloud)** | `omega` · `piers` | Service + Module | Dual-mode MegaCloud/Rabbitstream decryptor (`kanso_megacloud` Python module + optional `:4000` HTTP solver for Otaku/LAN) |
 | **[service.kanso.flaresolverr](https://github.com/Kanso-Project/service.kanso.flaresolverr)** | `omega` | Solver Service | Local headless FlareSolverr service for Cloudflare challenges |
-| **[database.anime.kanso](https://github.com/Kanso-Project/database.anime.kanso)** | Releases | Data Pipeline | Automated 14-source anime ID mapping &amp; metadata SQLite DB releases |
+| **[database.anime.kanso](https://github.com/Kanso-Project/database.anime.kanso)** | Releases | Data Pipeline | Automated multi-source anime ID mapping &amp; metadata SQLite DB releases |
 
 ### Kodi File Manager Installation
 
