@@ -32,7 +32,7 @@
 | **[service.subtitles.kanso](https://github.com/Kanso-Project/service.subtitles.kanso)** | `omega` · `piers` | Subtitle Service | Native VideoOSD subtitle provider bridge |
 | **[metadata.anime.kanso](https://github.com/Kanso-Project/metadata.anime.kanso)** | `omega` · `piers` | Metadata Scraper | Kodi library TV show, episode &amp; movie anime scraper |
 | **[service.kanso.megacloud](https://github.com/Kanso-Project/service.kanso.megacloud)** | `omega` · `piers` | Service + Module | Dual-mode MegaCloud/Rabbitstream decryptor (`kanso_megacloud` Python module + optional `:4000` HTTP solver for Otaku/LAN) |
-| **[service.kanso.flaresolverr](https://github.com/Kanso-Project/service.kanso.flaresolverr)** | `omega` | Solver Service | Local headless FlareSolverr service for Cloudflare challenges |
+| **[service.kanso.flaresolverr](https://github.com/Kanso-Project/service.kanso.flaresolverr)** | `omega` | Solver Service | Local headless FlareSolverr service for Cloudflare challenges | Proof of Concept that works on Linux. Available for reference, NOT RECOMMENDED FOR PRODUCTION USE.
 | **[database.anime.kanso](https://github.com/Kanso-Project/database.anime.kanso)** | Releases | Data Pipeline | Automated multi-source anime ID mapping &amp; metadata SQLite DB releases |
 
 ### Kodi File Manager Installation
