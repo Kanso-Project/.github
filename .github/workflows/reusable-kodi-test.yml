@@ -64,6 +64,12 @@ jobs:
           mkdir -p /tmp/checker_stage
           cp -r . "/tmp/checker_stage/${{ inputs.addon_id }}"
           rm -rf "/tmp/checker_stage/${{ inputs.addon_id }}/.git" \
+                 "/tmp/checker_stage/${{ inputs.addon_id }}/.github" \
+                 "/tmp/checker_stage/${{ inputs.addon_id }}/.agents" \
+                 "/tmp/checker_stage/${{ inputs.addon_id }}/.gemini" \
+                 "/tmp/checker_stage/${{ inputs.addon_id }}/AGENTS.md" \
+                 "/tmp/checker_stage/${{ inputs.addon_id }}/WORKSPACE_AGENTS.md" \
+                 "/tmp/checker_stage/${{ inputs.addon_id }}/AGENTS.local.md" \
                  "/tmp/checker_stage/${{ inputs.addon_id }}/tests" \
                  "/tmp/checker_stage/${{ inputs.addon_id }}/docs" \
                  "/tmp/checker_stage/${{ inputs.addon_id }}/scratch"

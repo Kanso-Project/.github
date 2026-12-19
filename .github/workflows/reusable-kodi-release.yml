@@ -96,9 +96,10 @@ jobs:
           import os, shutil
           src_root = "${{ inputs.source_subdir }}"
           stage = "dist/stage/${{ inputs.addon_id }}"
-          exclude_dirs = {'.git', '.github', '__pycache__', 'tests', 'docs', 'teamwork', 'scratch', 'dist', '.pytest_cache'}
+          exclude_dirs = {'.git', '.github', '.agents', '.gemini', '__pycache__', 'tests', 'docs', 'teamwork', 'scratch', 'dist', '.pytest_cache'}
+          exclude_files = {'AGENTS.md', 'WORKSPACE_AGENTS.md', 'AGENTS.local.md'}
           for entry in os.listdir(src_root):
-              if entry in exclude_dirs or entry.startswith('.'):
+              if entry in exclude_dirs or entry in exclude_files or entry.startswith('.'):
                   continue
               full = os.path.join(src_root, entry)
               if os.path.isdir(full):
