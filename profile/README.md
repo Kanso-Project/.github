@@ -35,7 +35,7 @@
 | **[service.subtitles.kanso](https://github.com/Kanso-Project/service.subtitles.kanso)** | `omega` · `piers` | Subtitle Service | Native VideoOSD subtitle provider bridge (8 providers) |
 | **[metadata.anime.kanso](https://github.com/Kanso-Project/metadata.anime.kanso)** | `omega` · `piers` | Metadata Scraper | Kodi library TV show, episode &amp; movie anime scraper — Alpha Phase |
 | **[service.kanso.megacloud](https://github.com/Kanso-Project/service.kanso.megacloud)** | `omega` · `piers` | Service + Module | Dual-mode MegaCloud/Rabbitstream decryptor (`kanso_megacloud` module + optional `:4000` HTTP solver) |
-| **[service.kanso.gatecrasher](https://github.com/Kanso-Project/service.kanso.gatecrasher)** | `omega` | Solver Service | Experimental Linux-only headless Gatecrasher (FlareSolverr) Proof of Concept. Available for reference, NOT RECOMMENDED FOR PRODUCTION USE |
+| **[service.kanso.gatecrasher](https://github.com/Kanso-Project/service.kanso.gatecrasher)** | `omega` · `piers` | Service + Module | Cross-OS pure-Python /v1 proxy, guarded curl_cffi transport, WAL Session Vault, desktop CDP helper & local QR Web UI |
 | **[database.anime.kanso](https://github.com/Kanso-Project/database.anime.kanso)** | Releases | Data Pipeline | Automated 15-source anime ID mapping &amp; slim `v2.9` metadata SQLite DB releases |
 | **[development.kanso](https://github.com/Kanso-Project/development.kanso)** | Governance | Dev &amp; Tooling | Public workspace standards, cross-repo docs, bootstrap/verification scripts, plans &amp; shared skills |
 <!-- CHANNEL-MATRIX:END -->
