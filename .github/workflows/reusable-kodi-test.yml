@@ -64,20 +64,23 @@ jobs:
 
       - name: Validate with kodi-addon-checker
         if: ${{ matrix.python-version == '3.12' }}
+        env:
+          ADDON_ID: ${{ inputs.addon_id }}
+          KODI_BRANCH: ${{ inputs.kodi_branch }}
         run: |
           mkdir -p /tmp/checker_stage
-          cp -r . "/tmp/checker_stage/${{ inputs.addon_id }}"
-          rm -rf "/tmp/checker_stage/${{ inputs.addon_id }}/.git" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/.github" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/.agents" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/.gemini" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/AGENTS.md" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/WORKSPACE_AGENTS.md" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/AGENTS.local.md" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/tests" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/docs" \
-                 "/tmp/checker_stage/${{ inputs.addon_id }}/scratch"
-          kodi-addon-checker "/tmp/checker_stage/${{ inputs.addon_id }}" --branch "${{ inputs.kodi_branch }}" --skip-dependency-checks || true
+          cp -r . "/tmp/checker_stage/$ADDON_ID"
+          rm -rf "/tmp/checker_stage/$ADDON_ID/.git" \
+                 "/tmp/checker_stage/$ADDON_ID/.github" \
+                 "/tmp/checker_stage/$ADDON_ID/.agents" \
+                 "/tmp/checker_stage/$ADDON_ID/.gemini" \
+                 "/tmp/checker_stage/$ADDON_ID/AGENTS.md" \
+                 "/tmp/checker_stage/$ADDON_ID/WORKSPACE_AGENTS.md" \
+                 "/tmp/checker_stage/$ADDON_ID/AGENTS.local.md" \
+                 "/tmp/checker_stage/$ADDON_ID/tests" \
+                 "/tmp/checker_stage/$ADDON_ID/docs" \
+                 "/tmp/checker_stage/$ADDON_ID/scratch"
+          kodi-addon-checker "/tmp/checker_stage/$ADDON_ID" --branch "$KODI_BRANCH" --skip-dependency-checks || true
 
       - name: Verify Docs, Portability & Trigger Advisory
         if: ${{ matrix.python-version == '3.12' && inputs.run_doc_checks }}

@@ -52,16 +52,22 @@ jobs:
 
       - name: Verify addon.xml Version Matches Tag & Resolve Channel
         id: meta
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          SOURCE_SUBDIR: ${{ inputs.source_subdir }}
+          ADDON_ID: ${{ inputs.addon_id }}
+          IN_CHANNEL: ${{ inputs.channel }}
+          IN_SKIP_DISPATCH: ${{ inputs.skip_repo_dispatch }}
         run: |
-          TAG="${{ github.ref_name }}"
+          TAG="$REF_NAME"
           VERSION="${TAG#v}"
-          XML_VER=$(python3 -c "import os, xml.etree.ElementTree as ET; r=ET.parse(os.path.join('${{ inputs.source_subdir }}', 'addon.xml')).getroot(); assert r.get('id')=='${{ inputs.addon_id }}', r.get('id'); print(r.get('version'))")
+          XML_VER=$(python3 -c "import os, xml.etree.ElementTree as ET; r=ET.parse(os.path.join(os.environ['SOURCE_SUBDIR'], 'addon.xml')).getroot(); assert r.get('id')==os.environ['ADDON_ID'], r.get('id'); print(r.get('version'))")
           if [ "$VERSION" != "$XML_VER" ]; then
             echo "ERROR: Tag ($VERSION) != addon.xml ($XML_VER)"
             exit 1
           fi
 
-          CHANNEL="${{ inputs.channel }}"
+          CHANNEL="$IN_CHANNEL"
           if [ -z "$CHANNEL" ] || [ "$CHANNEL" = "auto" ]; then
             case "$VERSION" in
               *+omega*|*-omega*|*.omega*) CHANNEL="omega" ;;
@@ -70,7 +76,7 @@ jobs:
             esac
           fi
 
-          SKIP="${{ inputs.skip_repo_dispatch }}"
+          SKIP="$IN_SKIP_DISPATCH"
           if [ "$SKIP" != "true" ]; then
             TAG_MSG=$(git tag -l --format='%(contents)' "$TAG" 2>/dev/null || true)
             COMMIT_MSG=$(git log -1 --format=%B 2>/dev/null || true)
@@ -89,13 +95,17 @@ jobs:
           echo "skip_dispatch=$SKIP" >> "$GITHUB_OUTPUT"
 
       - name: Stage & Optimize Release Assets
+        env:
+          ADDON_ID: ${{ inputs.addon_id }}
+          SOURCE_SUBDIR: ${{ inputs.source_subdir }}
+          OPTIMIZE_PNGS: ${{ inputs.optimize_pngs }}
         run: |
-          STAGE="dist/stage/${{ inputs.addon_id }}"
+          STAGE="dist/stage/$ADDON_ID"
           mkdir -p "$STAGE"
           python3 - << 'EOF'
           import os, shutil
-          src_root = "${{ inputs.source_subdir }}"
-          stage = "dist/stage/${{ inputs.addon_id }}"
+          src_root = os.environ["SOURCE_SUBDIR"]
+          stage = os.path.join("dist", "stage", os.environ["ADDON_ID"])
           exclude_dirs = {'.git', '.github', '.agents', '.gemini', '__pycache__', 'tests', 'docs', 'extras', 'teamwork', 'scratch', 'dist', '.pytest_cache'}
           exclude_files = {'AGENTS.md', 'WORKSPACE_AGENTS.md', 'AGENTS.local.md'}
           for entry in os.listdir(src_root):
@@ -107,7 +117,7 @@ jobs:
               elif not entry.endswith(('.pyc', '.pyo')):
                   shutil.copy2(full, os.path.join(stage, entry))
           EOF
-          if [ "${{ inputs.optimize_pngs }}" = "true" ]; then
+          if [ "$OPTIMIZE_PNGS" = "true" ]; then
             if ! command -v oxipng >/dev/null 2>&1; then
               (sudo apt-get update -qq && sudo apt-get install -y -qq oxipng) || true
             fi
@@ -117,12 +127,14 @@ jobs:
           fi
 
       - name: Build Deterministic Add-on ZIP & Checksums
+        env:
+          ADDON_ID: ${{ inputs.addon_id }}
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          VERSION="${{ steps.meta.outputs.version }}"
           python3 - << 'EOF'
           import os, zipfile
-          addon_id = "${{ inputs.addon_id }}"
-          version = "${{ steps.meta.outputs.version }}"
+          addon_id = os.environ["ADDON_ID"]
+          version = os.environ["VERSION"]
           stage_root = "dist/stage"
           src_dir = os.path.join(stage_root, addon_id)
           zip_path = f"dist/{addon_id}-{version}.zip"
@@ -165,18 +177,19 @@ jobs:
       - name: Dispatch repository.kanso Channel Update
         env:
           GH_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}
+          ADDON_ID: ${{ inputs.addon_id }}
+          CHANNEL: ${{ needs.package-and-release.outputs.resolved_channel }}
+          TAG: ${{ needs.package-and-release.outputs.tag_name }}
+          VERSION: ${{ needs.package-and-release.outputs.version }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "KANSO_REPO_TOKEN not configured; skipping repository.kanso dispatch."
             exit 0
           fi
-          CHANNEL="${{ needs.package-and-release.outputs.resolved_channel }}"
-          TAG="${{ needs.package-and-release.outputs.tag_name }}"
-          VERSION="${{ needs.package-and-release.outputs.version }}"
-          echo "Dispatching ${{ inputs.addon_id }} ($VERSION / $TAG) to channel '$CHANNEL'"
+          echo "Dispatching $ADDON_ID ($VERSION / $TAG) to channel '$CHANNEL'"
           gh api repos/Kanso-Project/repository.kanso/dispatches \
             -f event_type=update \
-            -f "client_payload[addon_id]=${{ inputs.addon_id }}" \
+            -f "client_payload[addon_id]=$ADDON_ID" \
             -f "client_payload[channel]=$CHANNEL" \
             -f "client_payload[tag]=$TAG" \
             -f "client_payload[version]=$VERSION"
