@@ -14,6 +14,10 @@ on:
         required: false
         type: boolean
         default: true
+      run_doc_checks:
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   verify:
@@ -74,3 +78,52 @@ jobs:
                  "/tmp/checker_stage/${{ inputs.addon_id }}/docs" \
                  "/tmp/checker_stage/${{ inputs.addon_id }}/scratch"
           kodi-addon-checker "/tmp/checker_stage/${{ inputs.addon_id }}" --branch "${{ inputs.kodi_branch }}" --skip-dependency-checks || true
+
+      - name: Verify Docs, Portability & Trigger Advisory
+        if: ${{ matrix.python-version == '3.12' && inputs.run_doc_checks }}
+        env:
+          ADDON_ID: ${{ inputs.addon_id }}
+          BASE_REF: ${{ github.base_ref }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          DOC_WS="$RUNNER_TEMP/kanso-doc-ws"
+          rm -rf "$DOC_WS"
+          mkdir -p "$DOC_WS"
+          GIT_TERMINAL_PROMPT=0 git clone --depth=1 \
+            https://github.com/Kanso-Project/development.kanso.git \
+            "$DOC_WS/development.kanso"
+          if [ "$ADDON_ID" != "development.kanso" ]; then
+            ln -s "$GITHUB_WORKSPACE" "$DOC_WS/$ADDON_ID"
+          fi
+
+          python3 "$DOC_WS/development.kanso/scripts/verify_kanso_ecosystem.py" \
+            --workspace-dir "$DOC_WS" \
+            --checks-only \
+            --repo "$ADDON_ID"
+
+          BASE_ARG=()
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
+            git fetch --no-tags --depth=50 origin "$BASE_REF" || true
+            if ! git merge-base "origin/$BASE_REF" HEAD >/dev/null 2>&1; then
+              git fetch --no-tags --deepen=100 origin "$BASE_REF" || git fetch --no-tags --unshallow || true
+            fi
+            if git merge-base "origin/$BASE_REF" HEAD >/dev/null 2>&1; then
+              BASE_ARG=(--base "origin/$BASE_REF")
+            fi
+          elif [ "$EVENT_NAME" = "push" ]; then
+            git fetch --no-tags --deepen=50 || true
+            if [ -n "$EVENT_BEFORE" ] \
+              && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] \
+              && git cat-file -e "${EVENT_BEFORE}^{commit}" 2>/dev/null; then
+              BASE_ARG=(--base "$EVENT_BEFORE")
+            elif git rev-parse --verify --quiet "HEAD~1^{commit}" >/dev/null 2>&1; then
+              BASE_ARG=(--base "HEAD~1")
+            fi
+          fi
+
+          python3 "$DOC_WS/development.kanso/scripts/check_doc_triggers.py" \
+            --repo "$GITHUB_WORKSPACE" \
+            "${BASE_ARG[@]}" \
+            --mode advisory
