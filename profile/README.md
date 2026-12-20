@@ -36,6 +36,7 @@
 | **[metadata.anime.kanso](https://github.com/Kanso-Project/metadata.anime.kanso)** | `omega` · `piers` | Metadata Scraper | Kodi library TV show, episode &amp; movie anime scraper — Alpha Phase |
 | **[service.kanso.megacloud](https://github.com/Kanso-Project/service.kanso.megacloud)** | `omega` · `piers` | Service + Module | Dual-mode MegaCloud/Rabbitstream decryptor (`kanso_megacloud` module + optional `:4000` HTTP solver) |
 | **[service.kanso.gatecrasher](https://github.com/Kanso-Project/service.kanso.gatecrasher)** | `omega` · `piers` | Service + Module | 100% pure-Python HTTP/2 /v1 proxy, stdlib DoH, WAL Session Vault & local QR Web UI |
+| **[gatecrasher-webext](https://github.com/Kanso-Project/gatecrasher-webext)** | Releases | Browser Extension | Manifest V3 Firefox &amp; Chrome companion extension for 1-click session sync to `service.kanso.gatecrasher` |
 | **[database.anime.kanso](https://github.com/Kanso-Project/database.anime.kanso)** | Releases | Data Pipeline | Automated 15-source anime ID mapping &amp; slim `v2.9` metadata SQLite DB releases |
 | **[development.kanso](https://github.com/Kanso-Project/development.kanso)** | Governance | Dev &amp; Tooling | Public workspace standards, cross-repo docs, bootstrap/verification scripts, plans &amp; shared skills |
 <!-- CHANNEL-MATRIX:END -->
