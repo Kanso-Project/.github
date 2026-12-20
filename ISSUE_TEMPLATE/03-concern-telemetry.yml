@@ -1,0 +1,74 @@
+name: Telemetry Concern / Device Stability Audit
+description: Track a production telemetry concern (C-xx) or hardware stability regression from read-only audit_onn_logs.py
+title: "[Concern] C-XX: "
+type: Concern
+body:
+  - type: input
+    id: concern_id
+    attributes:
+      label: Concern ID
+      description: Canonical concern identifier(s) matching development.kanso/docs/CONCERNS.md.
+      placeholder: e.g. C-55 / C-59 or C-61
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 Critical
+        - P1 High
+        - P2 Normal
+        - P3 Nice-to-Have
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      options:
+        - piers (Kodi 22)
+        - omega + piers
+        - omega (Kodi 21)
+        - repo (Universal)
+        - infra / dev
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Android ARM (32-bit)
+        - Android ARM64 (64-bit)
+        - Linux
+        - Windows
+        - macOS
+        - All Platforms
+    validations:
+      required: true
+  - type: dropdown
+    id: graduation_target
+    attributes:
+      label: Graduation Target
+      description: Desired verification stage before closing (informational only; Release Stage starts at Not Started).
+      options:
+        - PRODUCTION_CONFIRMED
+        - LOCAL_E2E_VERIFIED
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Telemetry Evidence (Redacted)
+      description: Paste redacted KANSO_METRIC, exit-info, or audit_onn_logs.py output using <device-ip> placeholders only.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Log Redaction Confirmation
+      options:
+        - label: I have replaced all local LAN IPs with <device-ip> and removed all API keys, OAuth tokens, and cookies.
+          required: true

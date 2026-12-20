@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/Kanso-Project/.github/blob/main/SECURITY.md
+    about: Do NOT open a public issue for real vulnerabilities — follow SECURITY.md and use GitHub Private Vulnerability Reporting.
+  - name: Kanso-Project Management Board (Project #2)
+    url: https://github.com/orgs/Kanso-Project/projects/2
+    about: Browse active work, roadmap timeline, telemetry concerns, and release queue across all Kanso-Project repositories.
+  - name: Live Ecosystem Status Dashboard
+    url: https://github.com/Kanso-Project/development.kanso/issues/3
+    about: View real-time CI health, channel pins, CDN parity, and unreleased commit status.
+  - name: Kanso Kodi Repository CDN
+    url: https://kanso-project.github.io/
+    about: Official multi-channel (repo, omega, piers) Kodi add-on repository downloads.

@@ -1,0 +1,58 @@
+name: Broken Scraper / Provider
+description: Report a failing torrent, embed, or subtitle provider
+title: "[Scraper] "
+type: Bug
+labels: ["type:scraper"]
+body:
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      options:
+        - omega + piers
+        - piers (Kodi 22)
+        - omega (Kodi 21)
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - All Platforms
+        - Android ARM (32-bit)
+        - Android ARM64 (64-bit)
+        - Linux
+        - Windows
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / Scraper Name
+      placeholder: e.g. HiAnime, AnimePahe, WCOStream, Nyaa, AniTosho, Jimaku
+    validations:
+      required: true
+  - type: input
+    id: anime_title
+    attributes:
+      label: Anime Title & Episode Tested
+      placeholder: e.g. Frieren Episode 1 (Sub/Dub)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Observed Behavior & Log Lines
+      description: Include HTTP status codes, domain redirects, Cloudflare challenges, or KANSO_METRIC lines.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Log Redaction Confirmation
+      options:
+        - label: I have removed all session cookies (e.g. cf_clearance), API keys, OAuth tokens, and private LAN IPs from the logs above.
+          required: true

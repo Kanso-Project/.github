@@ -1,0 +1,76 @@
+name: Bug Report
+description: Report an unexpected bug or regression in any Kanso-Project add-on, extension, or tool
+title: "[Bug] "
+type: Bug
+body:
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      options:
+        - omega + piers
+        - piers (Kodi 22)
+        - omega (Kodi 21)
+        - repo (Universal)
+        - webext (Browser)
+        - data (Releases)
+        - infra / dev
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Core Video
+        - Services
+        - Gatecrasher & WebExt
+        - Scrapers
+        - Subtitles
+        - Metadata & DB
+        - Widgets & Context
+        - Artwork & UI
+        - Repo & CI
+        - Docs & Dev
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Android ARM (32-bit)
+        - Android ARM64 (64-bit)
+        - Linux
+        - Windows
+        - macOS
+        - All Platforms
+    validations:
+      required: true
+  - type: input
+    id: addon_version
+    attributes:
+      label: Add-on / Extension Version
+      placeholder: e.g. 1.4.6.piers.1 or 2.1.7
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear steps to reproduce the issue and expected vs. observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Paste relevant kodi.log or console lines (remove all tokens, cookies, API keys, and private LAN IPs).
+      render: text
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Log Redaction Confirmation
+      options:
+        - label: I have removed all API keys, OAuth tokens, session cookies, and private LAN IPs (e.g. 10.x / 192.168.x) from any pasted logs.
+          required: true
