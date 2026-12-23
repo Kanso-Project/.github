@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: org-github-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate Org Workflows, Templates & Portability
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout .github
+        uses: actions/checkout@v6
+        with:
+          path: workspace/.github
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Audit Dependencies
+        run: pip install --disable-pip-version-check pytest pyyaml
+
+      - name: Clone Governance Tooling (development.kanso)
+        run: |
+          GIT_TERMINAL_PROMPT=0 git clone --depth=1 \
+            https://github.com/Kanso-Project/development.kanso.git \
+            workspace/development.kanso
+
+      - name: Validate YAML Syntax Across Workflows & Issue Forms
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          root = Path("workspace/.github")
+          targets = sorted(root.glob(".github/workflows/*.yml")) + sorted(root.glob("ISSUE_TEMPLATE/*.yml"))
+          assert targets, "No YAML files found in .github"
+          for path in targets:
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              assert isinstance(data, dict), f"{path} did not parse to a YAML mapping"
+          print(f"[OK] Parsed {len(targets)} YAML files cleanly.")
+          PY
+
+      - name: Run Ecosystem Static & Workflow Hygiene Gates
+        run: |
+          python3 workspace/development.kanso/scripts/verify_kanso_ecosystem.py \
+            --workspace-dir workspace \
+            --checks-only \
+            --repo .github
+
+      - name: Validate Issue Forms Against Project CMS Schema
+        run: |
+          python3 -W default -m pytest \
+            workspace/development.kanso/tests/test_sync_project_cms.py \
+            -k test_dot_github_forms
